@@ -1112,7 +1112,8 @@ def sitemap_xml():
         data_file = SITEMAP_DATA_FILES.get(path)
         if data_file and data_file.exists():
             mtimes.append(data_file.stat().st_mtime)
-        if mtimes:
+        # Vercel's bundle stamps every file with a fixed 2018 date, so no date beats a wrong one.
+        if mtimes and not ON_VERCEL:
             lastmod_tag = f"\n    <lastmod>{date.fromtimestamp(max(mtimes)).isoformat()}</lastmod>"
         entries.append(f"  <url>\n    <loc>{SITE_URL}{path}</loc>{lastmod_tag}\n  </url>")
     if ON_VERCEL:
