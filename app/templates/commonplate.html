@@ -32,8 +32,6 @@ a{color:#C8321E}a:hover{color:#1F3FA8}button{font-family:inherit}*{box-sizing:bo
 .cta.alt{background:transparent;color:#17120D}.cta.alt:hover{color:#EFE6D2}
 .seg{flex:1;border:0;padding:11px 6px;font-weight:700;cursor:pointer;background:transparent;color:#17120D}
 .seg[aria-pressed=true]{background:#17120D;color:#EFE6D2}
-.role{border:2.5px solid #17120D;border-radius:30px;padding:10px 20px;font-size:16px;font-weight:700;cursor:pointer;background:transparent;color:#17120D}
-.role[aria-pressed=true]{background:#17120D;color:#EFE6D2}
 [hidden]{display:none!important}
 button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -49,7 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
 <section data-screen-label="01 Hero" style="position:relative;padding:24px clamp(20px,5vw,72px) 140px;display:flex;flex-direction:column;gap:40px">
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
     <div style="font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 80;font-weight:900;font-size:26px;text-transform:uppercase;letter-spacing:0.01em">commonplate</div>
-    <div style="display:flex;gap:18px;font-size:14px;font-weight:600"><a href="#kitchens" style="color:#17120D">Kitchens</a><a href="#riders" style="color:#17120D">Riders</a><a href="#workers" style="color:#17120D">Kitchen workers</a><a href="#core" style="color:#17120D">The core</a><a href="#try" style="color:#17120D">Try it</a><a href="{{ demo_url }}" target="_blank" rel="noopener" style="color:#C8321E">Live demo &#8599;</a><a href="#about" style="color:#17120D">About me</a></div>
+    <div style="display:flex;gap:18px;font-size:14px;font-weight:600"><a href="#kitchens" style="color:#17120D">Kitchens</a><a href="#riders" style="color:#17120D">Riders</a><a href="#workers" style="color:#17120D">Kitchen workers</a><a href="#core" style="color:#17120D">The core</a><a href="#try" style="color:#17120D">Try it</a><a href="{{ demo_url }}" target="_blank" rel="noopener" style="color:#C8321E">Live demo &#8599;</a></div>
   </div>
   <div style="position:relative;padding-top:8px">
     <h1 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(72px,17vw,280px);line-height:0.82;letter-spacing:-0.01em">
@@ -61,7 +59,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
     <div style="position:absolute;right:clamp(0px,3vw,48px);top:10px;transform:rotate(-7deg);border:4px solid #C8321E;color:#C8321E;padding:10px 18px;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 75;font-weight:800;font-size:clamp(16px,2vw,28px);line-height:1.05;text-transform:uppercase;text-align:center;opacity:0.9;border-radius:6px">Open source<br>No commission<br>No middleman</div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;align-items:end;max-width:1100px">
-    <p style="margin:0;font-size:clamp(19px,2vw,25px);line-height:1.38;text-wrap:pretty;font-weight:500">Small kitchens leave the delivery apps and sell direct. Their riders stop being invisible. Every trip is written down, paid in the open and counted, and that record is what lets informal workers organise and be recognised.</p>
+    <p style="margin:0;font-size:clamp(19px,2vw,25px);line-height:1.38;text-wrap:pretty;font-weight:500">Small kitchens leave the delivery apps and sell direct. Their riders stop being invisible. Every trip is written down, paid in the open and counted, and that record is what lets informal workers organise and be recognised.<br><br><strong>Ready for kitchens in India today.</strong> Other countries are next.</p>
     <div style="font-family:'Caveat',cursive;font-size:30px;line-height:1.05;color:#C8321E;transform:rotate(-2deg)">three ways in, one shared engine. scroll. all numbers are sample data.</div>
   </div>
   <div style="max-width:1100px">
@@ -261,27 +259,9 @@ uvicorn app.main:app</code></pre>
   <p style="margin:0;font-size:17px;line-height:1.5;max-width:760px">{% if contact_email %}Not sure it fits your kitchen, or want help setting it up? Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>.{% else %}Not sure it fits your kitchen? Open an issue on GitHub.{% endif %}</p>
 </section>
 
-<section id="about" data-screen-label="07 About" style="padding:110px clamp(20px,5vw,72px) 120px;display:flex;flex-direction:column;gap:44px">
-  <div style="display:flex;flex-wrap:wrap;gap:32px;justify-content:space-between;align-items:flex-end">
-    <div style="display:flex;flex-direction:column;gap:10px;max-width:900px">
-      <div style="font-family:'Caveat',cursive;font-size:34px;color:#C8321E;line-height:1">read it as a…</div>
-      <h2 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(52px,7.5vw,120px);line-height:0.86">What this shows about me.</h2>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      {% for r in roles %}<button type="button" class="role" data-role="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ r }}</button>{% endfor %}
-    </div>
-  </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:34px 26px;padding:10px 0">
-    {% for group in skills %}<div data-skills="{{ loop.index0 }}"{% if not loop.first %} hidden{% endif %} style="display:contents">{% for k in group %}
-      <div style="position:relative;background:#F7F0DE;padding:28px 22px 24px;display:flex;flex-direction:column;gap:8px;transform:rotate({{ rots[loop.index0] }}deg);box-shadow:0 14px 22px -10px rgba(40,25,5,0.45)">
-        <div style="position:absolute;top:-12px;left:50%;margin-left:-34px;width:68px;height:24px;background:rgba(240,178,27,0.8);transform:rotate({{ tapes[loop.index0] }}deg)"></div>
-        <div style="font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 75;font-weight:800;text-transform:uppercase;font-size:26px;line-height:0.98">{{ k.title }}</div>
-        <div style="font-size:15px;line-height:1.5">{{ k.body }}</div>
-      </div>
-    {% endfor %}</div>{% endfor %}
-  </div>
+<footer style="padding:0 clamp(20px,5vw,72px) 80px">
   <div style="font-size:16px;line-height:1.7;font-weight:500">code: <a href="{{ repo }}" rel="noopener">github.com/rahullath/commonplate</a> · AGPL-3.0-or-later{% if demo_url %} · live kitchen: <a href="{{ demo_url }}" rel="noopener">{{ demo_url.split('//')[1] }}</a>{% endif %}{% if contact_email %} · <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>{% endif %}<br>made by <a href="https://weltschmerz.app">Weltschmerz</a> · also: <a href="https://traverse.weltschmerz.app">traverse</a> · <a href="https://unemployed.weltschmerz.app">unemployed</a> · <a href="https://wealth.weltschmerz.app">UK wealth model</a></div>
-</section>
+</footer>
 
 
 </main>
@@ -328,13 +308,6 @@ uvicorn app.main:app</code></pre>
     b.addEventListener('click', function () { vote = b.dataset.vote === 'reset' ? null : b.dataset.vote; tally(); });
   });
 
-  // 4. about: pick a lens
-  $$('.role').forEach(function (b) {
-    b.addEventListener('click', function () {
-      $$('.role').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
-      show($$('[data-skills]'), 'data-skills', b.dataset.role);
-    });
-  });
   tally();
 })();
 </script>

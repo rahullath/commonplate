@@ -63,23 +63,6 @@ STEPS = [
     {"n": "4", "mt": 108, "bg": "#EFE6D2", "fg": "#17120D", "title": "Members decide", "body": "Riders, staff and kitchens vote on fees, pay and shift limits."},
 ]
 
-ROLES = ["Tech", "Product", "Finance", "Organising"]
-SKILLS = [
-    [{"title": "Full-stack, shipped", "body": "Python, FastAPI, Jinja and SQLite behind a live ordering site. One process, no build step, AGPL licensed so it stays open."},
-     {"title": "Integrations", "body": "WhatsApp Cloud API, Petpooja POS, three courier APIs, UPI, Telegram. Each one off until configured."},
-     {"title": "Design to code", "body": "Mockups, screens and the working app come from the same hands, so nothing is lost in handover."}],
-    [{"title": "Product from a real operator", "body": "The base grew out of a kitchen that is live and taking orders, with fixes driven by actual use."},
-     {"title": "Edge cases written down", "body": "Network errors, order minimums, multi-order kitchens, discounts with limits. Documented before built."},
-     {"title": "Staged scope", "body": "Three audiences, one core, and a rule for when to expand. Not everything at once."}],
-    [{"title": "Unit economics", "body": "Commission versus flat fee, per order and per month. A break-even count of kitchens for a co-op to cover its costs."},
-     {"title": "Pricing and tax", "body": "Delivery fare formulas, discount rules with caps, and GST or VAT handling kept in config."},
-     {"title": "Ledger design", "body": "A fund with a visible balance and approved payouts, so members can audit it without asking."}],
-    [{"title": "Worker-facing design", "body": "Receipts, due process, grievance routes and secret ballots designed for people on low-end phones."},
-     {"title": "Governance as software", "body": "Rules in a file, each with the group allowed to change it. Changes are public."},
-     {"title": "A path, not a pitch", "body": "Direct selling, then a rider pool, then registration and insurance, then member votes."}],
-]
-ROTS = [-1.8, 1.2, -0.8]
-TAPES = [-5, 4, -3]
 
 
 def page_context(site_url: str, canonical_path: str = "/commonplate") -> dict:
@@ -87,8 +70,7 @@ def page_context(site_url: str, canonical_path: str = "/commonplate") -> dict:
         "canonical": f"{site_url}{canonical_path}", "demo_url": DEMO_URL,
         "contact_email": CONTACT_EMAIL, "repo": SITE_REPO,
         "klines": KLINES, "keep": KEEP, "knotes": KNOTES, "classes": CLASSES, "weighted": WEIGHTED,
-        "ballot": BALLOT, "core": CORE, "steps": STEPS, "roles": ROLES, "skills": SKILLS,
-        "rots": ROTS, "tapes": TAPES,
+        "ballot": BALLOT, "core": CORE, "steps": STEPS,
         "ld": {
             "@context": "https://schema.org",
             "@type": "SoftwareSourceCode",
