@@ -12,7 +12,7 @@ import logging
 from fastapi import APIRouter, Header, HTTPException, Query, Request, Response
 from fastapi.responses import PlainTextResponse
 
-from .config import WHATSAPP_APP_SECRET, WHATSAPP_PHONE_ID, WHATSAPP_VERIFY_TOKEN, ADMIN_PHONE
+from .config import WHATSAPP_ACTIVE, WHATSAPP_APP_SECRET, WHATSAPP_PHONE_ID, WHATSAPP_VERIFY_TOKEN, ADMIN_PHONE
 from .business import business
 from .whatsapp import client, conversation, sessions
 from .petpooja.config import PETPOOJA_REST_ID, PETPOOJA_WEBHOOK_TOKEN
@@ -179,7 +179,7 @@ def _customer_media(msg: dict) -> list[dict]:
 
 def _verify_signature(raw_body: bytes, signature: str | None) -> bool:
     if not WHATSAPP_APP_SECRET:
-        return True
+        return not WHATSAPP_ACTIVE  # fine for local testing, never once live
     if not signature:
         return False
     expected = hmac.new(WHATSAPP_APP_SECRET.encode(), raw_body, hashlib.sha256).hexdigest()
@@ -284,13 +284,12 @@ async def borzo_webhook(request: Request, x_dv_signature: str | None = Header(No
     except ValueError:
         raise HTTPException(status_code=400, detail="Invalid JSON")
 
-    # Verify signature if callback token is set
+    # These events change orders, so an unsigned or unverifiable one is refused.
     from .delivery.config import BORZO_CALLBACK_TOKEN
-    if BORZO_CALLBACK_TOKEN and x_dv_signature:
-        expected = hmac.new(BORZO_CALLBACK_TOKEN.encode(), raw, hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, x_dv_signature):
-            log.warning("Borzo webhook: invalid signature")
-            raise HTTPException(status_code=403, detail="Invalid signature")
+    expected = hmac.new(BORZO_CALLBACK_TOKEN.encode(), raw, hashlib.sha256).hexdigest()
+    if not (BORZO_CALLBACK_TOKEN and hmac.compare_digest(expected.encode(), (x_dv_signature or "").encode())):
+        log.warning("Borzo webhook: missing or invalid signature")
+        raise HTTPException(status_code=403, detail="Invalid signature")
 
     event_type = body.get("event_type", "")
     log.info("Borzo webhook: %s", event_type)
@@ -428,7 +427,7 @@ def _relay_rider_status_to_petpooja(order_id: int, borzo_status: str) -> None:
 # own shared-secret token baked in as ?t=... — verified below.
 
 def _check_petpooja_token(t: str | None) -> None:
-    if PETPOOJA_WEBHOOK_TOKEN and t != PETPOOJA_WEBHOOK_TOKEN:
+    if not (PETPOOJA_WEBHOOK_TOKEN and hmac.compare_digest((t or "").encode(), PETPOOJA_WEBHOOK_TOKEN.encode())):
         raise HTTPException(status_code=403, detail="Invalid token")
 
 

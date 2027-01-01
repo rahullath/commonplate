@@ -6,7 +6,7 @@ page, WhatsApp) without reprinting anything. ?c= tags the print run/area so we
 can tell which drop actually converted.
 """
 import os
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Header, Request
 from fastapi.responses import RedirectResponse
 
 from . import db
@@ -78,7 +78,9 @@ def flyer_redirect(request: Request, c: str | None = None):
 
 
 @router.get("/api/admin/qr-scans")
-def qr_scans(limit: int = 200):
+def qr_scans(limit: int = 200, x_admin_token: str | None = Header(None)):
+    from .main import _check_admin
+    _check_admin(x_admin_token)
     conn = db.get_conn()
     rows = conn.execute(
         "SELECT campaign, COUNT(*) AS scans, MAX(created_at) AS last_scan "

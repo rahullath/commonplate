@@ -51,7 +51,7 @@ def _normalize_phone(phone: str) -> str:
     if len(digits) == 12 and digits.startswith("91"):
         return digits[2:]
     # Anything else longer than 10 digits is a foreign number with its
-    # country code (e.g. 447557212240): keep it whole, or WhatsApp would
+    # country code (e.g. 447700900123): keep it whole, or WhatsApp would
     # get "91" + its last 10 digits — somebody else's Indian number.
     return digits
 

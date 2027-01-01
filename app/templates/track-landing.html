@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block meta %}
-<meta name="description" content="My orders — {{ biz.name }}. See your recent orders and their live status on this device, or look up by phone number if you're on a new one.">
+<meta name="description" content="My orders — {{ biz.name }}. See your recent orders and their live status on this device, or get your tracking link on WhatsApp if you're on a new one.">
 <title>My Orders | {{ biz.name }}</title>
 {% endblock %}
 {% block robots %}<meta name="robots" content="noindex, follow">{% endblock %}
@@ -69,13 +69,7 @@ body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg
 .fallback { margin-top: 22px; background: #F3EFE7; border: none; border-radius: 18px; padding: 18px; }
 .fallback-text { font-size: 14.5px; line-height: 1.5; color: var(--ink); font-weight: 600; }
 .fallback-row { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
-.fallback input[type=tel] { min-height: 52px; border: 1px solid #CFC8B9; border-radius: 12px; padding: 0 14px; font: 400 15px 'IBM Plex Sans', sans-serif; color: var(--ink); background: #fff; }
-.fallback button { background: var(--g); color: #fff; border: 0; border-radius: 14px; min-height: 52px; padding: 0 20px; font: 600 15.5px 'IBM Plex Sans', sans-serif; cursor: pointer; }
-.fallback button[disabled] { opacity: .5; cursor: default; }
-.fallback .msg { margin-top: 10px; font-size: 13.5px; color: #4A4F45; }
-.fallback .msg.err { color: #B44D2E; }
-.fallback ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.fallback ul li a { display: flex; justify-content: space-between; gap: 12px; background: #fff; border: 1px solid var(--amber-border); border-radius: 10px; padding: 11px 14px; text-decoration: none; color: var(--ink); font-size: 14px; }
+.fallback-btn { background: var(--g); color: #fff; border-radius: 14px; min-height: 52px; display: flex; align-items: center; justify-content: center; font: 600 15.5px 'IBM Plex Sans', sans-serif; text-decoration: none; }
 
 .page-cta { margin-top: 18px; display: flex; gap: 22px; justify-content: center; }
 .page-cta a { color: var(--g); padding: 12px 0; font-size: 14.5px; font-weight: 600; text-decoration: none; }
@@ -87,16 +81,13 @@ body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg
 
   <div id="my-orders-list" hidden></div>
   <div class="loading" id="my-orders-loading" hidden>Loading your orders…</div>
-  <div class="empty" id="my-orders-empty" hidden><b>No orders on this phone yet</b>Once you order, it shows up here by itself. Ordered from another phone? Use your number below.<a class="btn-fill" href="/menu">Order now &rarr;</a></div>
+  <div class="empty" id="my-orders-empty" hidden><b>No orders on this phone yet</b>Once you order, it shows up here by itself. Ordered from another phone? Get the link below.<a class="btn-fill" href="/menu">Order now &rarr;</a></div>
 
   <div class="fallback">
-    <div class="fallback-text" id="fallback-text">Changed phones, or don't see an order above? Enter your number and we'll find it.</div>
+    <div class="fallback-text">Changed phones, or don't see an order above? {% if wa_order_number %}Send us TRACK on WhatsApp from the number you order with, and we'll reply with your tracking link.{% else %}Call the kitchen and we'll find it.{% endif %}</div>
     <div class="fallback-row">
-      <input type="tel" id="phone" placeholder="10-digit mobile number" autocomplete="tel" inputmode="numeric" aria-label="Phone number">
-      <button id="phone-btn" type="button">Find my orders</button>
+      {% if wa_order_number %}<a class="fallback-btn" href="https://wa.me/{{ wa_order_number }}?text=TRACK" target="_blank" rel="noopener">Get my link on WhatsApp</a>{% else %}<a class="fallback-btn" href="tel:{{ biz.phone_e164 }}">Call the kitchen</a>{% endif %}
     </div>
-    <div class="msg" id="phone-msg"></div>
-    <ul id="phone-orders" hidden></ul>
   </div>
 
   <div class="page-cta">
@@ -220,47 +211,6 @@ body { font-family: 'IBM Plex Sans', system-ui, sans-serif; background: var(--bg
       }
     });
   }
-
-  // Phone-number fallback (new/changed device)
-  var phoneInput = document.getElementById("phone");
-  var phoneBtn = document.getElementById("phone-btn");
-  var phoneMsg = document.getElementById("phone-msg");
-  var phoneOrders = document.getElementById("phone-orders");
-
-  function setMsg(el, text, isErr) {
-    el.textContent = text;
-    el.className = "msg" + (isErr ? " err" : "");
-  }
-
-  phoneBtn.addEventListener("click", function () {
-    var p = String(phoneInput.value || "").replace(/[^\d]/g, "").slice(-10);
-    if (p.length !== 10) { setMsg(phoneMsg, "Enter a valid 10-digit mobile number.", true); return; }
-    phoneBtn.disabled = true;
-    setMsg(phoneMsg, "");
-    fetch("/api/orders/lookup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone: p }),
-    }).then(function (r) { return r.json(); }).then(function (data) {
-      phoneBtn.disabled = false;
-      var list = data.orders || [];
-      if (!list.length) { setMsg(phoneMsg, "No orders found for this number."); phoneOrders.hidden = true; return; }
-      phoneOrders.hidden = false;
-      phoneOrders.innerHTML = "";
-      list.forEach(function (o) {
-        var li = document.createElement("li");
-        var a = document.createElement("a");
-        a.href = "/track/" + o.tracking_token;
-        a.innerHTML = "<span>" + (STATUS_LABEL[o.status] || o.status) + "</span><span>₹" + o.total + "</span>";
-        li.appendChild(a);
-        phoneOrders.appendChild(li);
-      });
-    }).catch(function () {
-      phoneBtn.disabled = false;
-      setMsg(phoneMsg, "Something went wrong. Try again in a moment.", true);
-    });
-  });
-  phoneInput.addEventListener("keydown", function (e) { if (e.key === "Enter") phoneBtn.click(); });
 
   loadMyOrders();
 })();

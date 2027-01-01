@@ -153,6 +153,8 @@
   const fmtTime = (s) => { const d = toDate(s); return d ? d.toLocaleString("en-IN", timeFmt) : ""; };
   const fmtDay = (s) => { const d = toDate(s); return d ? d.toLocaleString("en-IN", dayFmt) : ""; };
 
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
   function eta(o) {
     if (o.status === "delivered" || o.status === CANCELED) return null;
     if (o.scheduled_at) return o.scheduled_window
@@ -237,7 +239,7 @@
     if (o.payment_method === "upi" && !o.paid && o.status !== CANCELED) {
       html += `<a class="pr" style="display:block;margin-top:10px;background:#0E7A45;color:#fff;border-color:#0E7A45" href="/pay/${TRACKING_TOKEN}">Pay ₹${(+o.total).toFixed(0)} with UPI →</a>`;
     }
-    if (o.order_type === 'delivery' && o.delivery_address) html += `<div class="row"><span>Deliver to</span><b>${o.delivery_address.replace(/ \(Landmark:.*\)$/, "")}</b></div>`;
+    if (o.order_type === 'delivery' && o.delivery_address) html += `<div class="row"><span>Deliver to</span><b>${esc(o.delivery_address.replace(/ \(Landmark:.*\)$/, ""))}</b></div>`;
     html += '</div>';
 
     const subtotal = +o.subtotal || 0, packing = +o.packing_fee || 0;
@@ -275,7 +277,7 @@
     }
 
     if (o.items && o.items.length) {
-      html += '<div class="items">' + o.items.map(i => `<div class="row"><span>${i.name} × ${i.qty}</span><span>₹${(+i.price * +i.qty).toFixed(0)}</span></div>`).join('') + '</div>';
+      html += '<div class="items">' + o.items.map(i => `<div class="row"><span>${esc(i.name)} × ${i.qty}</span><span>₹${(+i.price * +i.qty).toFixed(0)}</span></div>`).join('') + '</div>';
     }
 
     html += '<div class="pr-list">';

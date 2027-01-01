@@ -120,12 +120,12 @@
   function renderOrder(o) {
     const meta = STATUS_META[o.status] || STATUS_META.new;
     const isDone = ["delivered", "cancelled"].includes(o.status);
-    const items = o.items.map(i => `${i.name} × ${i.qty}`).join(" · ");
-    const phone = o.customer_phone || "";
+    const items = o.items.map(i => `${escapeHTML(i.name)} × ${escapeHTML(i.qty)}`).join(" · ");
+    const phone = (o.customer_phone || "").replace(/[^\d+]/g, "");
     const addr = o.delivery_address || "";
     const pin = o.delivery_pincode || "";
     const typeLabel = o.order_type === "delivery"
-      ? `Delivery · ${pin}${addr ? " · " + addr.slice(0, 20) : ""}` + (o.payment_method ? ` · ${o.payment_method.toUpperCase()}` : "")
+      ? `Delivery · ${escapeHTML(pin)}${addr ? " · " + escapeHTML(addr.slice(0, 20)) : ""}` + (o.payment_method ? ` · ${o.payment_method.toUpperCase()}` : "")
       : `Pickup` + (o.payment_method ? ` · ${o.payment_method.toUpperCase()}` : "");
 
     let breakdownHTML = "";
@@ -148,7 +148,7 @@
 
     let dispatchHTML = "";
     if (o.order_type === "delivery" && o.sr_courier) {
-      const track = o.sr_tracking_url ? ` · <a class="dispatch-action" href="${o.sr_tracking_url}" target="_blank" rel="noopener">Track</a>` : "";
+      const track = o.sr_tracking_url ? ` · <a class="dispatch-action" href="${safeURL(o.sr_tracking_url)}" target="_blank" rel="noopener">Track</a>` : "";
       dispatchHTML = `<div class="order-dispatch"><span class="dispatch-label">Rider: ${escapeHTML(o.sr_courier)}${o.sr_awb ? " · " + escapeHTML(o.sr_awb) : ""}</span><span>${track}</span></div>`;
     } else if (o.order_type === "delivery" && ["preparing", "ready"].includes(o.status)) {
       dispatchHTML = `<div class="order-dispatch"><span class="dispatch-label">Book a Porter rider</span><span class="dispatch-action" data-id="${o.id}">Book</span></div>`;
@@ -159,7 +159,7 @@
       const waLink = phone ? `https://wa.me/${phone.replace(/\D/g, "")}` : null;
       flagHTML = `<div class="order-flag">
         <div class="order-flag-title">Address needs checking</div>
-        <div class="order-flag-reason">${o.address_flag_reason || ""}</div>
+        <div class="order-flag-reason">${escapeHTML(o.address_flag_reason)}</div>
         ${waLink ? `<a class="order-flag-action" href="${waLink}" target="_blank" rel="noopener">Ask on WhatsApp</a>` : ""}
       </div>`;
     }
@@ -168,7 +168,7 @@
     if (o.order_type === "delivery" && !isDone) {
       const waLink = phone ? `https://wa.me/${phone.replace(/\D/g, "")}` : null;
       const mapsQuery = (o.delivery_lat && o.delivery_lng)
-        ? `${o.delivery_lat},${o.delivery_lng}`
+        ? encodeURIComponent(`${o.delivery_lat},${o.delivery_lng}`)
         : encodeURIComponent(addr || "");
       const mapsLink = mapsQuery ? `https://www.google.com/maps/search/?api=1&query=${mapsQuery}` : null;
       quickHTML = `<div class="order-quick">
@@ -193,12 +193,12 @@
     card.innerHTML = `
       <div class="order-top">
         <div class="order-info">
-          <div class="order-name">#${o.id} · ${o.customer_name || "Customer"}</div>
+          <div class="order-name">#${o.id} · ${escapeHTML(o.customer_name || "Customer")}</div>
           <div class="order-meta">${typeLabel}${o.created_at ? " · " + timeSince(o.created_at) : ""}</div>
         </div>
         <span class="order-badge ${meta.badge}">${meta.label}${!isDone && o.scheduled_at ? " · " + formatScheduled(o.scheduled_at) : (!isDone && o.created_at ? " · " + timeSince(o.created_at) : "")}</span>
       </div>
-      <div class="order-items">${items}${o.notes ? `<br><span class="order-notes">"${o.notes}"</span>` : ""}</div>
+      <div class="order-items">${items}${o.notes ? `<br><span class="order-notes">"${escapeHTML(o.notes)}"</span>` : ""}</div>
       ${breakdownHTML}
       ${flagHTML}
       ${quickHTML}
@@ -240,6 +240,10 @@
 
   function escapeHTML(s) {
     return String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+  }
+
+  function safeURL(u) {
+    return /^https?:\/\//i.test(u || "") ? escapeHTML(u) : "#";
   }
 
   async function dispatchOrder(orderId, btn) {
@@ -444,10 +448,10 @@
         card.className = "convo-card";
         card.innerHTML = `
           <div class="convo-info">
-            <div class="convo-name">${c.name || c.wa_id}</div>
-            <div class="convo-detail">${c.wa_id}${c.updated_at ? " · " + c.updated_at : ""}</div>
+            <div class="convo-name">${escapeHTML(c.name || c.wa_id)}</div>
+            <div class="convo-detail">${escapeHTML(c.wa_id)}${c.updated_at ? " · " + c.updated_at : ""}</div>
           </div>
-          <button class="convo-toggle${c.human ? " human" : ""}" data-wa="${c.wa_id}" data-human="${c.human ? 1 : 0}">
+          <button class="convo-toggle${c.human ? " human" : ""}" data-wa="${escapeHTML(c.wa_id)}" data-human="${c.human ? 1 : 0}">
             ${c.human ? "You" : "Bot"}
           </button>
         `;
@@ -509,9 +513,9 @@
     card.innerHTML = `
       <div class="review-top">
         <div>
-          <span class="review-source">${SOURCE_LABELS[r.source] || r.source}</span>
-          <div class="review-quote">"${r.quote}"</div>
-          <div class="review-meta">${r.author_name || "Anonymous"}${stars ? " · " + stars : ""}${r.proof_url ? ` · <a href="${r.proof_url}" target="_blank" rel="noopener">proof</a>` : ""}</div>
+          <span class="review-source">${escapeHTML(SOURCE_LABELS[r.source] || r.source)}</span>
+          <div class="review-quote">"${escapeHTML(r.quote)}"</div>
+          <div class="review-meta">${escapeHTML(r.author_name || "Anonymous")}${stars ? " · " + stars : ""}${r.proof_url ? ` · <a href="${safeURL(r.proof_url)}" target="_blank" rel="noopener">proof</a>` : ""}</div>
         </div>
         <div class="review-actions">
           <label class="toggle" title="Feature on site">

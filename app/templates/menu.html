@@ -653,13 +653,13 @@ main { padding: 8px 16px 130px; }
           </div>
               <div class="co-label">Your details</div>
               <div class="checkout-field"><label>Phone</label><input name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" required placeholder="10-digit mobile number" pattern="[0-9]{10,}">
-            <div class="checkout-hint">We'll fill in your saved address if you've ordered before.</div></div>
+            <div class="checkout-hint">Ordered on this phone before? We'll fill in your address.</div></div>
           <div class="checkout-field"><label>Name</label><input name="name" autocomplete="name" required placeholder="Your name"></div>
             </section>
             <section class="co-step" data-step="2" hidden>
               <h2 class="co-title">Where should we deliver?</h2>
               <div class="checkout-field" id="saved-addr-field" hidden>
-            <label>You have ordered here before</label>
+            <label>Your saved addresses</label>
             <div class="saved-addr-list" id="saved-addr-list"></div>
           </div>
           <div class="checkout-field" id="addr-field"><label>Address</label>
@@ -1139,10 +1139,22 @@ main { padding: 8px 16px 130px; }
     });
     if (typeSelect.value === "delivery") ensureMap();
 
-    // Saved addresses: once a 10-digit phone is typed, look up past addresses
-    // for that number and offer them as one-tap picks above the free-text field.
+    // Saved addresses, offered as one-tap picks above the free-text field: from
+    // the account when they came through their own WhatsApp link, otherwise
+    // from earlier orders placed on this device.
+    const escHtml = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const savedAddrField = overlay.querySelector("#saved-addr-field");
     const savedAddrList = overlay.querySelector("#saved-addr-list");
+    async function savedCustomer(phone) {
+      if (WA_CUSTOMER && WA_CUSTOMER.phone === phone) {
+        const wa = new URLSearchParams(location.search).get("wa") || "";
+        const res = await fetch(`/api/customer/${encodeURIComponent(phone)}?wa=${encodeURIComponent(wa)}`);
+        const data = await res.json();
+        if ((data.addresses || []).length) return data;
+      }
+      const me = JSON.parse(localStorage.getItem("cp_customer") || "null");
+      return me && me.phone === phone ? me : {};
+    }
     let phoneLookupTimer = null;
     form.querySelector('[name=phone]').addEventListener("input", (e) => {
       clearTimeout(phoneLookupTimer);
@@ -1150,14 +1162,13 @@ main { padding: 8px 16px 130px; }
       if (!/^[0-9]{10,}$/.test(phone)) { savedAddrField.hidden = true; return; }
       phoneLookupTimer = setTimeout(async () => {
         try {
-          const res = await fetch(`/api/customer/${encodeURIComponent(phone)}`);
-          const data = await res.json();
+          const data = await savedCustomer(phone);
           const addresses = data.addresses || [];
           if (!addresses.length) { savedAddrField.hidden = true; return; }
           savedAddrList.innerHTML = addresses.map((a, i) => `
             <button type="button" class="saved-addr-card" data-idx="${i}">
-              <div class="saved-addr-label">${a.label || (a.is_default ? "Usual address" : "Saved address")}</div>
-              <div class="saved-addr-text">${a.address}${a.landmark ? " · " + a.landmark : ""}</div>
+              <div class="saved-addr-label">${escHtml(a.label || (a.is_default ? "Usual address" : "Saved address"))}</div>
+              <div class="saved-addr-text">${escHtml(a.address)}${a.landmark ? " · " + escHtml(a.landmark) : ""}</div>
             </button>
           `).join("");
           savedAddrList.querySelectorAll(".saved-addr-card").forEach(card => {
@@ -1449,9 +1460,15 @@ main { padding: 8px 16px 130px; }
         updateCart();
         try {
           localStorage.removeItem(DETAILS_KEY);
-          // Remember who they are for next time (address comes back via the
-          // phone lookup, so only name + phone are kept on the device).
-          localStorage.setItem("cp_customer", JSON.stringify({ name: payload.name, phone: payload.phone }));
+          // Remember who they are and their last few addresses for next time,
+          // on this device only.
+          const before = JSON.parse(localStorage.getItem("cp_customer") || "null");
+          let addresses = before && before.phone === payload.phone ? before.addresses || [] : [];
+          if (payload.order_type === "delivery" && payload.address) {
+            const used = { address: fd.get("address"), landmark: landmark || "", lat: payload.lat, lng: payload.lng };
+            addresses = [used, ...addresses.filter(a => a.address !== used.address)].slice(0, 3);
+          }
+          localStorage.setItem("cp_customer", JSON.stringify({ name: payload.name, phone: payload.phone, addresses }));
         } catch (_) { /* storage unavailable */ }
         // Device-local order history for /track's "My Orders" recovery page —
         // just enough to look the order up live by token; that page fetches
@@ -1547,8 +1564,8 @@ main { padding: 8px 16px 130px; }
             editWindow.innerHTML = `
               <div class="edit-window-text">New address</div>
               <form class="edit-window-form" id="edit-address-form">
-                <textarea name="address" rows="2" required>${payload.address.replace(/ \(Landmark:.*\)$/, "")}</textarea>
-                <input name="landmark" placeholder="Nearest landmark" value="${landmark || ""}">
+                <textarea name="address" rows="2" required>${escHtml(payload.address.replace(/ \(Landmark:.*\)$/, ""))}</textarea>
+                <input name="landmark" placeholder="Nearest landmark" value="${escHtml(landmark)}">
                 <button type="submit" class="edit-window-btn">Save new address</button>
                 <div class="checkout-msg" id="edit-address-msg"></div>
               </form>
@@ -1560,7 +1577,7 @@ main { padding: 8px 16px 130px; }
               const newAddress = efd.get("address") + (newLandmark ? ` (Landmark: ${newLandmark})` : "");
               const emsg = overlay.querySelector("#edit-address-msg");
               try {
-                const eres = await fetch(`/api/orders/${data.order_id}/address`, {
+                const eres = await fetch(`/api/orders/${data.tracking_token}/address`, {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({ address: newAddress, pincode: payload.pincode, lat: null, lng: null }),

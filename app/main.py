@@ -1,3 +1,4 @@
+import hmac
 import json
 import logging
 import re
@@ -676,8 +677,7 @@ def track_landing_page(request: Request):
     """Order recovery / "My Orders". Primary path is device-local: orders
     placed from this browser are cached client-side (see menu.html) and
     fetched live by tracking token on load — no login, no reference number
-    to remember. Phone lookup stays as the fallback for a new/changed
-    device (see /api/orders/lookup)."""
+    to remember. On a new or changed device, WhatsApp sends the link."""
     return templates.TemplateResponse(
         request, "track-landing.html",
         {"categories": all_categories(), "dish_photos": sorted(dish_photo_ids())},
@@ -687,19 +687,18 @@ def track_landing_page(request: Request):
 @app.get("/track/{ref}", response_class=HTMLResponse)
 def track_page(request: Request, ref: str):
     """Customer tracking page. `ref` is the unguessable tracking token sent in
-    the order confirmation; legacy numeric order ids still work (redirected to
-    the canonical token URL) so old WhatsApp/SMS links keep resolving."""
-    o = db.get_order_by_token(ref) if not ref.isdigit() else db.get_order(int(ref))
+    the order confirmation. Plain order numbers go to the /track page."""
+    o = db.get_order_by_token(ref)
     if not o:
+        if ref.isdigit():
+            from fastapi.responses import RedirectResponse
+            return RedirectResponse("/track", status_code=302)
         raise HTTPException(404, "Order not found")
-    token = o.get("tracking_token") or ref
-    if not ref.isdigit():
-        return templates.TemplateResponse(
-            request, "track.html", {"order_id": o["id"], "tracking_token": token,
-                                    "upi_vpa": UPI_VPA, "upi_payee_name": UPI_PAYEE_NAME,
-                                    "categories": all_categories()}
-        )
-    return RedirectResponse(f"/track/{token}", status_code=301)
+    return templates.TemplateResponse(
+        request, "track.html", {"order_id": o["id"], "tracking_token": ref,
+                                "upi_vpa": UPI_VPA, "upi_payee_name": UPI_PAYEE_NAME,
+                                "categories": all_categories()}
+    )
 
 
 def upi_links(amount: float, order_id: int) -> dict:
@@ -1163,9 +1162,13 @@ def api_delivery_check(pincode: str):
 
 
 @app.get("/api/customer/{phone}")
-def api_customer_info(phone: str):
-    """Get saved address(es) for a customer (for checkout pre-fill)."""
-    c = db.get_customer(phone)
+def api_customer_info(phone: str, wa: str | None = None):
+    """Saved address(es) for checkout pre-fill. `wa` is the signed token from
+    the customer's own WhatsApp link and must belong to this number; without
+    it the answer is the same whether or not the number is known."""
+    owner = wa_link.verify(wa)
+    known = owner and orders._normalize_phone(owner) == orders._normalize_phone(phone)
+    c = db.get_customer(orders._normalize_phone(owner)) if known else None
     if not c:
         return {"exists": False, "address": None, "pincode": None, "name": None, "addresses": []}
     return {"exists": True, "address": c.get("address"), "pincode": c.get("pincode"),
@@ -1175,7 +1178,7 @@ def api_customer_info(phone: str):
 # ---- availability (admin) ----
 
 def _check_admin(token: str | None):
-    if not token or token != ADMIN_TOKEN:
+    if not token or not hmac.compare_digest(token.encode(), ADMIN_TOKEN.encode()):
         raise HTTPException(401, "Invalid admin token")
 
 
@@ -1897,9 +1900,8 @@ def delivery_quote_api(lat: float, lng: float, subtotal: float = 0.0,
 
 @app.get("/api/orders/{ref}")
 def get_order(ref: str):
-    """Public order lookup — token-first for tracking links; numeric order
-    ids accepted for internal/bot callers."""
-    o = db.get_order_by_token(ref) if not ref.isdigit() else db.get_order(int(ref))
+    """Public order lookup, by tracking token only."""
+    o = db.get_order_by_token(ref)
     if not o:
         raise HTTPException(404, "Order not found")
     o.pop("courier_cost", None)  # what we paid Porter is ours, not the customer's
@@ -1959,21 +1961,6 @@ def admin_hide_dish_review(review_id: int, body: HideIn, x_admin_token: str | No
     return {"ok": True}
 
 
-class PhoneLookupIn(BaseModel):
-    phone: str
-
-
-@app.post("/api/orders/lookup")
-def lookup_orders_by_phone(body: PhoneLookupIn):
-    """For the /track landing page: which orders belong to this phone number?
-    Only returns id, tracking token and a couple of safe fields — the full
-    order stays behind the token URL."""
-    phone = "".join(ch for ch in body.phone if ch.isdigit())[-10:]
-    if len(phone) < 10:
-        raise HTTPException(422, "Enter a valid 10-digit phone number")
-    return {"orders": db.get_orders_by_phone(phone)}
-
-
 class OrderAddressIn(BaseModel):
     address: str
     pincode: str | None = None
@@ -1981,19 +1968,25 @@ class OrderAddressIn(BaseModel):
     lng: str | None = None
 
 
-@app.post("/api/orders/{order_id}/address")
-def edit_order_address(order_id: int, body: OrderAddressIn):
-    """Self-service address fix within a few minutes of placing the order."""
+@app.post("/api/orders/{ref}/address")
+def edit_order_address(ref: str, body: OrderAddressIn):
+    """Self-service address fix within a few minutes of placing the order,
+    by tracking token."""
+    o = db.get_order_by_token(ref)
+    if not o:
+        raise HTTPException(404, "Order not found")
     try:
-        return orders.edit_address(order_id, body.address, pincode=body.pincode,
+        return orders.edit_address(o["id"], body.address, pincode=body.pincode,
                                    lat=body.lat, lng=body.lng)
     except orders.OrderError as e:
         raise HTTPException(e.status, e.message)
 
 
 @app.get("/api/orders")
-def list_orders(limit: int = 20):
-    return {"orders": db.recent_orders(limit)}
+def list_orders(limit: int = 20, x_admin_token: str | None = Header(None)):
+    # Returns customer names and phone numbers: admin only.
+    _check_admin(x_admin_token)
+    return {"orders": db.recent_orders(min(max(limit, 1), 200))}
 
 
 # ---- admin: today's orders dashboard ----
@@ -2102,10 +2095,10 @@ def _send_dispatch_whatsapp(order: dict, dispatch: dict) -> None:
     notify_dispatch(order, dispatch)
 
 
-@app.get("/api/orders/{order_id}/track")
-def track_order(order_id: int):
-    """Get live tracking info for an order."""
-    o = db.get_order(order_id)
+@app.get("/api/orders/{ref}/track")
+def track_order(ref: str):
+    """Get live tracking info for an order, by tracking token."""
+    o = db.get_order_by_token(ref)
     if not o:
         raise HTTPException(404, "Order not found")
     if (o.get("sr_courier") or "").startswith("Porter"):

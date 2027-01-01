@@ -358,9 +358,9 @@ def upsert_customer(phone: str, name: str, address: str | None = None,
 def get_customer(phone: str) -> dict | None:
     """Get customer record by phone number.
 
-    Exact match first, then on the last 10 digits, so "07557212240",
-    "+91 75572 12240" and "7557212240" all find the same customer (stored
-    phones are a historical mix, see get_orders_by_phone)."""
+    Exact match first, then on the last 10 digits, so "09876543210",
+    "+91 98765 43210" and "9876543210" all find the same customer (stored
+    phones are a historical mix)."""
     import re as _re
     conn = get_conn()
     row = conn.execute(
@@ -576,32 +576,6 @@ def get_order_by_token(tracking_token: str) -> dict | None:
     d = dict(o)
     d["items"] = [dict(i) for i in items]
     return d
-
-
-def get_orders_by_phone(phone: str, limit: int = 5) -> list[dict]:
-    """Recent orders for a phone number (for the /track lookup). Cancelled
-    orders excluded so customers only see live ones.
-
-    `phone` comes from app.orders._normalize_phone (10 digits, or a full
-    international number, of which the last 10 are matched).
-    Matches on the last 10 digits of the stored value with '+'/spaces
-    stripped, not on exact equality — `customers.phone` has historically
-    accumulated a mix of "+91XXXXXXXXXX" / "91XXXXXXXXXX" / bare
-    "XXXXXXXXXX" (pre-dating normalization at write time), and this keeps
-    lookups working for those existing rows without a data migration."""
-    conn = get_conn()
-    rows = conn.execute(
-        "SELECT o.id, o.tracking_token, o.status, o.total, o.created_at, "
-        "       o.scheduled_at, o.scheduled_window, o.order_type, "
-        "       o.delivery_fee, o.pay_courier_direct "
-        "FROM orders o JOIN customers c ON c.id=o.customer_id "
-        "WHERE substr(replace(replace(c.phone,'+',''),' ',''), -10) = ? "
-        "AND o.status != 'cancelled' "
-        "ORDER BY o.id DESC LIMIT ?",
-        (phone[-10:], limit),
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
 
 
 def update_order_status(order_id: int, status: str) -> None:
