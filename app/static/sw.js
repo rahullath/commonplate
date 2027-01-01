@@ -4,7 +4,7 @@
 // checkout would risk serving stale prices or broken order state. Only the
 // static logo/icon shell is cached — everything else always hits the
 // network.
-const CACHE = "shell-v1";
+const CACHE = "shell-v2";
 const SHELL_ASSETS = [
   "/static/logo.png",
   "/static/icons/icon-192.png",

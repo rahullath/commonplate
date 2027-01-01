@@ -1,4 +1,9 @@
+<p align="center"><img src="brand/logo/lockup.svg" alt="commonplate" width="440"></p>
+
 # commonplate
+
+[![CI](https://github.com/rahullath/commonplate/actions/workflows/ci.yml/badge.svg)](https://github.com/rahullath/commonplate/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0--or--later-1F3FA8)](LICENSE)
 
 Direct ordering for small kitchens: menu, cart, UPI/cash checkout, a kitchen screen,
 order tracking, WhatsApp notifications and courier dispatch. FastAPI, Jinja2 and SQLite,
@@ -18,11 +23,18 @@ python tests/smoke.py       # in another shell, with the app running
 
 Open http://127.0.0.1:8000. The kitchen screen is `/kitchen`, the admin `/admin`.
 
+## What works today
+
+Menu, cart, UPI or cash checkout, kitchen screen, order tracking, WhatsApp updates and courier
+dispatch, ready for kitchens in India. The rider pool, trip receipts and member votes shown on
+the project page are the plan and are not built yet.
+
 ## Make it yours
 
 - **Business details**: `BIZ_*` environment variables (`BIZ_NAME`, `BIZ_PHONE`, `BIZ_STREET`,
   `BIZ_CITY`, hours and so on). Defaults are in `app/business.py`.
 - **Menu**: `data/menu.json` (a sample is included).
+- **Your logo**: replace `app/static/logo.png` and the files in `app/static/icons/`.
 - **Pricing and delivery zones**: `app/config.py`, overridable by environment variables.
 - **Pages**: `app/templates/about.html`, `privacy.html` and `refund-cancellation-policy.html`
   are templates to rewrite. Have the policies reviewed for your jurisdiction.
@@ -38,6 +50,10 @@ To show a live-demo link and a contact address on the project page and guide, se
 
 The `Dockerfile` runs the app. Mount a volume at `/data` for the database. Set `ADMIN_TOKEN`
 and `BIZ_SITE_URL` in the environment.
+
+## Brand
+
+Logos, colours and usage rules are in [brand/](brand/README.md).
 
 ## Direction
 

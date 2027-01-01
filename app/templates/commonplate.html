@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>commonplate: open-source direct ordering for kitchens, riders and workers</title>
-<meta name="description" content="Small kitchens leave the delivery apps and sell direct. Riders get a receipt for every trip and a vote on the rules. Open-source (AGPL), no commission, no middleman.">
+<title>commonplate: open-source, commission-free ordering for small kitchens</title>
+<meta name="description" content="Open-source direct ordering for small kitchens: menu, checkout, kitchen screen and WhatsApp updates, with no commission. Rider receipts and worker votes are next.">
 <link rel="canonical" href="{{ canonical }}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="commonplate">
 <meta property="og:title" content="commonplate: cook it, ride it, own it">
-<meta property="og:description" content="Open-source direct ordering for small kitchens, with transparent rider pay and worker votes. No commission, no middleman.">
+<meta property="og:description" content="Open-source direct ordering for small kitchens. No commission, no middleman. Rider receipts and worker votes are next.">
 <meta property="og:url" content="{{ canonical }}">
 <meta property="og:image" content="{{ site_url }}/static/og-commonplate.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,9 @@
 <meta property="og:image:alt" content="commonplate: cook it, ride it, own it">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFE6D2">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="icon" type="image/png" href="/static/logo.png">
+<link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
 <script type="application/ld+json">{{ ld | tojson }}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +35,7 @@ a{color:#C8321E}a:hover{color:#1F3FA8}button{font-family:inherit}*{box-sizing:bo
 .seg{flex:1;border:0;padding:11px 6px;font-weight:700;cursor:pointer;background:transparent;color:#17120D}
 .seg[aria-pressed=true]{background:#17120D;color:#EFE6D2}
 [hidden]{display:none!important}
+@media (max-width:760px){.stamp{position:static!important;display:inline-block;margin-top:22px}}
 button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -46,8 +49,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
 
 <section data-screen-label="01 Hero" style="position:relative;padding:24px clamp(20px,5vw,72px) 140px;display:flex;flex-direction:column;gap:40px">
   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap">
-    <div style="font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 80;font-weight:900;font-size:26px;text-transform:uppercase;letter-spacing:0.01em">commonplate</div>
-    <div style="display:flex;gap:18px;font-size:14px;font-weight:600"><a href="#kitchens" style="color:#17120D">Kitchens</a><a href="#riders" style="color:#17120D">Riders</a><a href="#workers" style="color:#17120D">Kitchen workers</a><a href="#core" style="color:#17120D">The core</a><a href="#try" style="color:#17120D">Try it</a><a href="{{ demo_url }}" target="_blank" rel="noopener" style="color:#C8321E">Live demo &#8599;</a></div>
+    <img src="/static/commonplate-lockup.svg" alt="commonplate" width="232" height="42" style="align-self:center">
+    <div style="display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;font-weight:600"><a href="#kitchens" style="color:#17120D">Kitchens</a><a href="#riders" style="color:#17120D">Riders</a><a href="#workers" style="color:#17120D">Kitchen workers</a><a href="#core" style="color:#17120D">The core</a><a href="#try" style="color:#17120D">Try it</a><a href="{{ demo_url }}" target="_blank" rel="noopener" style="color:#C8321E">Live demo &#8599;</a></div>
   </div>
   <div style="position:relative;padding-top:8px">
     <h1 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(72px,17vw,280px);line-height:0.82;letter-spacing:-0.01em">
@@ -56,10 +59,10 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
       <span style="display:block;color:#1F3FA8;margin-left:clamp(0px,2vw,30px)">Own it.</span>
     </h1>
     <svg viewBox="0 0 520 40" preserveAspectRatio="none" style="width:clamp(180px,30vw,460px);height:34px;margin:6px 0 0 clamp(0px,2vw,30px);display:block"><path d="M4 22 C 90 4, 160 36, 250 18 S 430 10, 514 24" stroke="#1F3FA8" stroke-width="9" fill="none" stroke-linecap="round"></path></svg>
-    <div style="position:absolute;right:clamp(0px,3vw,48px);top:10px;transform:rotate(-7deg);border:4px solid #C8321E;color:#C8321E;padding:10px 18px;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 75;font-weight:800;font-size:clamp(16px,2vw,28px);line-height:1.05;text-transform:uppercase;text-align:center;opacity:0.9;border-radius:6px">Open source<br>No commission<br>No middleman</div>
+    <div class="stamp" style="position:absolute;right:clamp(0px,3vw,48px);top:10px;transform:rotate(-7deg);border:4px solid #C8321E;color:#C8321E;padding:10px 18px;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 75;font-weight:800;font-size:clamp(16px,2vw,28px);line-height:1.05;text-transform:uppercase;text-align:center;opacity:0.9;border-radius:6px">Open source<br>No commission<br>No middleman</div>
   </div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;align-items:end;max-width:1100px">
-    <p style="margin:0;font-size:clamp(19px,2vw,25px);line-height:1.38;text-wrap:pretty;font-weight:500">Small kitchens leave the delivery apps and sell direct. Their riders stop being invisible. Every trip is written down, paid in the open and counted, and that record is what lets informal workers organise and be recognised.<br><br><strong>Ready for kitchens in India today.</strong> Other countries are next.</p>
+    <p style="margin:0;font-size:clamp(19px,2vw,25px);line-height:1.38;text-wrap:pretty;font-weight:500">Small kitchens leave the delivery apps and sell direct. Next, their riders stop being invisible: every trip written down, paid in the open and counted, a record that lets informal workers organise and be recognised.<br><br><strong>Ready for kitchens in India today.</strong> Other countries are next.</p>
     <div style="font-family:'Caveat',cursive;font-size:30px;line-height:1.05;color:#C8321E;transform:rotate(-2deg)">three ways in, one shared engine. scroll. all numbers are sample data.</div>
   </div>
   <div style="max-width:1100px">
@@ -76,13 +79,13 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
     <div style="display:flex;flex-direction:column;gap:26px;max-width:620px">
       <div style="font-weight:800;font-size:14px;letter-spacing:0.14em;text-transform:uppercase">For the independent kitchen</div>
       <h2 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(60px,9vw,150px);line-height:0.84">Keep the whole order.</h2>
-      <p style="margin:0;font-size:20px;line-height:1.42;font-weight:500">Your menu, your page, your customers' numbers. Orders land on one kitchen screen. UPI or cash goes straight to you. Riders come from the shared pool.</p>
+      <p style="margin:0;font-size:20px;line-height:1.42;font-weight:500">Your menu, your page, your customers' numbers. Orders land on one kitchen screen. UPI or cash goes straight to you. Book a courier today; a shared rider pool is the plan.</p>
       <div style="display:flex;flex-direction:column;font-size:17px;font-weight:500">
         <div style="padding:12px 0;border-top:2px dashed #EFE6D2">Import your menu from Petpooja, or type it in once.</div>
         <div style="padding:12px 0;border-top:2px dashed #EFE6D2">WhatsApp updates go from your own number.</div>
         <div style="padding:12px 0;border-top:2px dashed #EFE6D2;border-bottom:2px dashed #EFE6D2">Leave any day with your data. It sits in a file you own.</div>
       </div>
-      <div style="font-size:15px;line-height:1.5;max-width:480px">Money kept here is what pays riders properly. Kitchens commit to the rider pool so the saving does not stop at the owner.</div>
+      <div style="font-size:15px;line-height:1.5;max-width:480px">Money kept here is what can pay riders properly. The plan is for kitchens to commit to a rider pool, so the saving does not stop at the owner.</div>
     </div>
     <div style="display:flex;justify-content:center;position:relative">
       <div style="position:absolute;left:-6px;top:-70px;display:flex;align-items:flex-end;gap:2px;transform:rotate(-4deg)"><div style="font-family:'Caveat',cursive;font-size:32px;line-height:1">tap these</div><svg width="70" height="50" viewBox="0 0 70 50" style="margin-bottom:-26px"><path d="M4 6 C 26 -2, 52 10, 58 38" stroke="#EFE6D2" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M46 32 L58 42 L64 28" stroke="#EFE6D2" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg></div>
@@ -144,6 +147,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
     </div>
     <div style="display:flex;flex-direction:column;gap:26px;max-width:620px">
       <div style="font-weight:800;font-size:14px;letter-spacing:0.14em;text-transform:uppercase;color:#F0B21B">For the riders' co-op</div>
+      <div style="align-self:flex-start;border:2px dashed currentColor;border-radius:4px;padding:5px 10px;font-weight:800;font-size:13px;letter-spacing:0.08em">NOT BUILT YET · THIS DEMO SHOWS THE PLAN</div>
       <h2 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(60px,9vw,150px);line-height:0.84">Every trip on the record.</h2>
       <p style="margin:0;font-size:20px;line-height:1.42;font-weight:500">Gig work is hard to organise because it is hard to prove. Here each ride makes a receipt and each receipt adds to a work history the rider holds.</p>
       <div style="display:flex;flex-direction:column;font-size:17px;font-weight:500">
@@ -161,6 +165,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #F0B21B;outline-offset:2p
   <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:72px;align-items:center">
     <div style="display:flex;flex-direction:column;gap:26px;max-width:620px">
       <div style="font-weight:800;font-size:14px;letter-spacing:0.14em;text-transform:uppercase">For kitchen workers</div>
+      <div style="align-self:flex-start;border:2px dashed currentColor;border-radius:4px;padding:5px 10px;font-weight:800;font-size:13px;letter-spacing:0.08em">NOT BUILT YET · THIS DEMO SHOWS THE PLAN</div>
       <h2 style="margin:0;font-family:'Anybody',sans-serif;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;font-size:clamp(60px,9vw,150px);line-height:0.84">A vote and a voice.</h2>
       <p style="margin:0;font-size:20px;line-height:1.42;font-weight:500">Cooks, dishwashers and counter staff are members of the co-op too. They vote on the rules that touch their pay and hours, and they can raise a problem without the owner seeing who sent it.</p>
       <div style="display:flex;flex-direction:column;font-size:17px;font-weight:500">

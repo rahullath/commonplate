@@ -18,6 +18,7 @@
 <meta property="og:image:alt" content="commonplate: cook it, ride it, own it">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#EFE6D2">
+<link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="icon" type="image/png" href="/static/logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"commonplate deployment guide","description":"Where to host commonplate, what to configure, a live demo, and who to ask.","url":"{{ site_url }}/guide","image":"{{ site_url }}/static/og-commonplate.png","author":{"@type":"Organization","name":"Weltschmerz","url":"https://weltschmerz.app/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"commonplate","item":"{{ site_url }}/"},{"@type":"ListItem","position":2,"name":"Deployment guide","item":"{{ site_url }}/guide"}]}]}</script>
 <style>
@@ -46,7 +47,7 @@ pre code{background:none;padding:0}
 </head>
 <body>
 <main>
-  <div class="brand">commonplate</div>
+  <div class="brand"><a href="/commonplate"><img src="/static/commonplate-lockup.svg" alt="commonplate" width="232" height="42"></a></div>
   <h1>Your deployment is up. Here is what to do next.</h1>
   {% if on_vercel %}
   <p class="notice"><strong>This is a Vercel preview, so nothing you do here is saved.</strong> Vercel runs the app as short-lived functions on a disk that resets, so orders, settings and menu edits disappear. It is fine for a look around. Real orders need the hosting in step 2.</p>

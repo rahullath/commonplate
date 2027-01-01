@@ -2,6 +2,7 @@
 .github
 tests
 docs
+brand
 scripts
 *.md
 Dockerfile
