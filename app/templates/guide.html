@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#EFE6D2">
 <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
 <link rel="icon" type="image/png" href="/static/logo.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"commonplate deployment guide","description":"Where to host commonplate, what to configure, a live demo, and who to ask.","url":"{{ site_url }}/guide","image":"{{ site_url }}/static/og-commonplate.png","author":{"@type":"Organization","name":"Weltschmerz","url":"https://weltschmerz.app/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"commonplate","item":"{{ site_url }}/"},{"@type":"ListItem","position":2,"name":"Deployment guide","item":"{{ site_url }}/guide"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"commonplate deployment guide","description":"Where to host commonplate, what to configure, a live demo, and who to ask.","url":"{{ site_url }}/guide","image":"{{ site_url }}/static/og-commonplate.png","author":{"@type":"Organization","name":"Weltschmerz","url":"https://weltschmerz.app/","sameAs":["https://www.linkedin.com/company/weltschmerz/"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"commonplate","item":"{{ site_url }}/"},{"@type":"ListItem","position":2,"name":"Deployment guide","item":"{{ site_url }}/guide"}]}]}</script>
 <style>
 :root{--ink:#17120D;--paper:#EFE6D2;--red:#C8321E;--blue:#1F3FA8;--gold:#F0B21B}
 *{box-sizing:border-box}
@@ -96,6 +96,7 @@ docker run -p 8000:8000 -v commonplate-data:/data \
     <h2>Stuck, or not sure which option fits?</h2>
     <p>{% if contact_email %}Email <a href="mailto:{{ contact_email }}">{{ contact_email }}</a> and say what kind of kitchen you run. {% endif %}Code and issues: <a href="{{ repo }}" rel="noopener">GitHub</a>. More on the idea: <a href="/commonplate">about commonplate</a>.</p>
   </section>
+  <footer><p>Made by <a href="https://weltschmerz.app/">Weltschmerz</a> · <a href="https://www.linkedin.com/company/weltschmerz/" rel="noopener">LinkedIn</a></p></footer>
 </main>
 </body>
 </html>
