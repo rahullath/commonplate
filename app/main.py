@@ -40,7 +40,7 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s:     %(name)s: %(m
 logging.getLogger("httpx").setLevel(logging.WARNING)
 log = logging.getLogger("main")
 
-app = FastAPI(title="Direct ordering", version="0.2.0")
+app = FastAPI(title="Direct ordering", version="1.0.0")
 
 from .webhooks import router as webhook_router
 from .qr import router as qr_router, init_qr
